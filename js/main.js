@@ -42,6 +42,8 @@
   var frAlts = new Map();
   $$("[data-i18n]").forEach(function (el) { frTexts.set(el, el.innerHTML); });
   $$("[data-i18n-alt]").forEach(function (el) { frAlts.set(el, el.getAttribute("alt")); });
+  var frAria = new Map();
+  $$("[data-i18n-aria]").forEach(function (el) { frAria.set(el, el.getAttribute("aria-label")); });
   var frTitle = document.title;
 
   function applyLang() {
@@ -54,6 +56,10 @@
       var key = el.getAttribute("data-i18n-alt");
       el.setAttribute("alt", lang === "en" && EN[key] ? EN[key] : fr);
     });
+    frAria.forEach(function (fr, el) {
+      var key = el.getAttribute("data-i18n-aria");
+      el.setAttribute("aria-label", lang === "en" && EN[key] ? EN[key] : fr);
+    });
     document.title = lang === "en" ? "Riad Azzaz · International trade & export development" : frTitle;
     $$(".lang-switch button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
@@ -61,6 +67,7 @@
     renderCards();
     if (dialog.open && currentCase) renderDialog(currentCase, currentTab);
     phoneShown && showPhone();
+    document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
   }
 
   $$(".lang-switch button").forEach(function (b) {

@@ -18,6 +18,7 @@ https://azzazriad54-cloud.github.io from the `main` branch root.
 - `js/i18n.js`: English translations, keyed by the `data-i18n` attribute of each element.
 - `js/case-studies.js`: all case studies as data (bilingual). Cards and the detail dialog are generated from it.
 - `js/main.js`: language switch, case cards and dialog (tabs, counters, pipeline animation), lightbox, nav.
+- `js/map.js` + `js/map-data.js`: the interactive globe (section #carte). d3 + topojson are vendored in `assets/vendor/`, country shapes in `assets/map/` (110m at world view, 50m loaded when zoomed). Places and markets are edited in `js/map-data.js` only. Click a country = zoom to it; click a gold dot = country first, then city.
 - `css/style.css`: all styles. Design tokens at the top (dark slate + gold, Cormorant Garamond + Inter).
 - `assets/`: photo, CV PDF (`assets/docs/CV_Riad_Azzaz.pdf`), case study images in `assets/case-studies/<id>/`.
 
@@ -33,3 +34,4 @@ Add `data-i18n="some.key"` to the element in `index.html` (French content), then
 
 ## Checking changes
 Run `python3 -m http.server` in the repo root and open http://localhost:8000. Check desktop and a ~390px mobile width, both languages.
+Riad views the site at about 1536x730 CSS pixels (1920 screen at 125%): always test that size, plus phones, with real clicks/taps (Playwright), not just a screenshot. `window.__globe` exposes the globe state for tests.
