@@ -67,7 +67,7 @@ window.I18N_EN = {
   "edu.3.t": "Degree in Arabic, French and English translation",
   "edu.3.n": "Elected class representative for three consecutive years",
   "edu.4.t": "Baccalaureate, Foreign Languages track",
-  "edu.4.p": "Algeria",
+  "edu.4.p": "Dellys, Algeria",
   "edu.4.n": "Passed with honours, \"mention Bien\" (15/20) · Spanish: 18.75/20",
   "path.exp": "Experience",
   "path.expIntro": "Different sectors, one common skill: understanding a customer and supporting them, including in a foreign language.",
