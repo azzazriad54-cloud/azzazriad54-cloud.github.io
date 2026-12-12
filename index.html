@@ -51,32 +51,6 @@
 
     <!-- ============ HERO ============ -->
     <section class="hero" aria-labelledby="hero-title">
-      <svg class="hero-map" viewBox="0 0 800 600" aria-hidden="true">
-        <defs>
-          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#c9a45c" stop-opacity=".9"/>
-            <stop offset="100%" stop-color="#c9a45c" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <g class="meridians" fill="none" stroke="currentColor" stroke-width=".6">
-          <ellipse cx="400" cy="300" rx="280" ry="280"/>
-          <ellipse cx="400" cy="300" rx="200" ry="280"/>
-          <ellipse cx="400" cy="300" rx="110" ry="280"/>
-          <line x1="400" y1="20" x2="400" y2="580"/>
-          <ellipse cx="400" cy="300" rx="280" ry="70"/>
-          <ellipse cx="400" cy="300" rx="280" ry="160"/>
-          <line x1="120" y1="300" x2="680" y2="300"/>
-        </g>
-        <path class="route" d="M330 170 Q 380 230 395 330" fill="none"/>
-        <path class="route route-2" d="M330 170 Q 470 120 560 210" fill="none"/>
-        <path class="route route-3" d="M330 170 Q 250 260 270 400" fill="none"/>
-        <circle cx="330" cy="170" r="14" fill="url(#glow)"/><circle cx="330" cy="170" r="3.5" class="city"/>
-        <circle cx="395" cy="330" r="12" fill="url(#glow)"/><circle cx="395" cy="330" r="3" class="city"/>
-        <circle cx="560" cy="210" r="3" class="city"/>
-        <circle cx="270" cy="400" r="3" class="city"/>
-        <text x="342" y="164" class="city-label">Bordeaux</text>
-        <text x="407" y="340" class="city-label">Alger</text>
-      </svg>
 
       <div class="container hero-grid">
         <div class="hero-text">
@@ -100,6 +74,31 @@
         </div>
 
         <figure class="hero-photo reveal">
+          <svg class="hero-map" viewBox="0 0 800 600" aria-hidden="true">
+            <defs>
+              <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#c9a45c" stop-opacity=".9"/>
+                <stop offset="100%" stop-color="#c9a45c" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g class="meridians" fill="none" stroke="currentColor" stroke-width=".6">
+              <ellipse cx="400" cy="300" rx="280" ry="280"/>
+              <ellipse cx="400" cy="300" rx="200" ry="280"/>
+              <ellipse cx="400" cy="300" rx="110" ry="280"/>
+              <line x1="400" y1="20" x2="400" y2="580"/>
+              <ellipse cx="400" cy="300" rx="280" ry="70"/>
+              <ellipse cx="400" cy="300" rx="280" ry="160"/>
+              <line x1="120" y1="300" x2="680" y2="300"/>
+            </g>
+            <path class="route" d="M235 195 Q 275 250 285 335" fill="none"/>
+            <path class="route route-2" d="M235 195 Q 360 110 500 150" fill="none"/>
+            <path class="route route-3" d="M235 195 Q 170 300 205 440" fill="none"/>
+            <circle cx="235" cy="195" r="14" fill="url(#glow)"/><circle cx="235" cy="195" r="3.5" class="city"/>
+            <circle cx="285" cy="335" r="12" fill="url(#glow)"/><circle cx="285" cy="335" r="3" class="city"/>
+            <circle cx="205" cy="440" r="3" class="city"/>
+            <text x="235" y="176" class="city-label" text-anchor="middle">Bordeaux</text>
+            <text x="285" y="360" class="city-label" text-anchor="middle">Alger</text>
+          </svg>
           <div class="photo-frame">
             <img src="assets/img/riad-azzaz.jpg" width="720" height="720" alt="Portrait de Riad Azzaz" data-i18n-alt="hero.photoAlt">
           </div>

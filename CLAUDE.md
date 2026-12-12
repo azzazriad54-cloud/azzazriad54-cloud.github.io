@@ -24,8 +24,9 @@ https://azzazriad54-cloud.github.io from the `main` branch root.
 ## Adding a case study
 1. Put its images/files in `assets/case-studies/<id>/`.
 2. Copy the `world-dates` object in `js/case-studies.js`, change `id`, `status` ("simulation" | "real"), texts (fr + en) and sections.
-3. Only one case should have `featured: true` (full-width card). Keep or remove the `upcoming` placeholder card.
-4. Deep link to a case: `/#cas-<id>`.
+3. Every case study ends with an "Autocritique" tab (what was hard, what I'd do differently, limits, feedback received). Riad asked for this on each case.
+4. Only one case should have `featured: true` (full-width card). Keep or remove the `upcoming` placeholder card.
+5. Deep link to a case: `/#cas-<id>`.
 
 ## Adding a translated text
 Add `data-i18n="some.key"` to the element in `index.html` (French content), then add `"some.key": "English"` in `js/i18n.js`.

@@ -222,6 +222,8 @@
         dialogContent.scrollTo({ top: tabs ? tabs.offsetTop : 0, behavior: reduceMotion ? "auto" : "smooth" });
         return;
       }
+      var inner = e.target.closest('a[href^="#"]');
+      if (inner) { closeCase(); return; }
       var shot = e.target.closest("[data-full]");
       if (shot) openLightbox(shot.getAttribute("data-full"), $("img", shot).getAttribute("alt"));
     });

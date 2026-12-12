@@ -381,8 +381,6 @@ window.CASE_STUDIES = [
   <li><strong>L'Incoterm est un argument commercial.</strong> Il change le prix réel pour l'acheteur, et doit donc être choisi en fonction de son organisation.</li>
   <li><strong>La langue ouvre la porte.</strong> Écrire dans la langue de l'acheteur, avec ses codes, change le ton de l'échange.</li>
 </ul>
-<h4>Limites de la simulation</h4>
-<p>Les prix et les réponses des acheteurs sont hypothétiques, et je n'ai pas calculé de coût de revient complet. C'est précisément ce que je veux apprendre sur le terrain, en alternance.</p>
 <h4>Prochaine étape</h4>
 <p>Mener de <strong>vraies études de cas</strong> d'export et d'entrée sur un marché, avec des PME de la région bordelaise. Elles seront ajoutées ici au fur et à mesure.</p>`,
           en: `
@@ -393,10 +391,42 @@ window.CASE_STUDIES = [
   <li><strong>The Incoterm is a sales argument.</strong> It changes the buyer's real cost, so it must fit how the buyer is organised.</li>
   <li><strong>Language opens the door.</strong> Writing in the buyer's language, with their codes, changes the tone of the exchange.</li>
 </ul>
-<h4>Limits of the simulation</h4>
-<p>Prices and buyer responses are hypothetical, and I did not build a full landed-cost calculation. That is exactly what I want to learn on the job, through a work-study contract.</p>
 <h4>Next step</h4>
 <p>Carry out <strong>real case studies</strong> on export and market entry with SMEs around Bordeaux. They will be added here one by one.</p>`
+        }
+      },
+      {
+        id: "autocritique",
+        tab: { fr: "Autocritique", en: "Self-assessment" },
+        html: {
+          fr: `
+<h3>Mon regard critique sur ce projet</h3>
+<h4>Ce qui a été difficile</h4>
+<p>Au début, j'étais perdu : Salesforce, les étapes d'un pipeline, le vocabulaire de l'export, tout était nouveau. J'ai avancé étape par étape, avec les modules Trailhead et beaucoup d'essais, jusqu'à construire un pipeline cohérent de bout en bout.</p>
+<h4>Ce que je ferais autrement</h4>
+<ul class="cd-list">
+  <li><strong>Partir des coûts.</strong> J'ai fixé les prix sans calculer de coût de revient complet (achat, emballage, transport jusqu'au port). Je commencerais par là.</li>
+  <li><strong>Vérifier les prix sur le marché.</strong> Mes prix sont hypothétiques. Je les comparerais aux prix réellement pratiqués par les importateurs.</li>
+  <li><strong>Mesurer la prospection.</strong> Suivre le taux de réponse de chaque e-mail pour savoir quel argument fonctionne le mieux.</li>
+</ul>
+<h4>Les limites</h4>
+<p>C'est une simulation : les échanges avec les acheteurs n'ont pas eu lieu. La vraie négociation, avec ses imprévus, c'est ce que je veux apprendre sur le terrain, en alternance.</p>
+<h4>Retours reçus</h4>
+<p>Aucun retour extérieur pour l'instant. Vous avez un avis sur ce travail ? <a href="#contact" class="inline-link">Écrivez-moi</a>, je l'ajouterai ici.</p>`,
+          en: `
+<h3>A critical look at my own work</h3>
+<h4>What was hard</h4>
+<p>At first, I was lost: Salesforce, pipeline stages, export vocabulary, everything was new. I moved forward step by step, with Trailhead modules and a lot of trial and error, until I had built a coherent pipeline from start to finish.</p>
+<h4>What I would do differently</h4>
+<ul class="cd-list">
+  <li><strong>Start from costs.</strong> I set prices without a full cost calculation (purchase, packaging, transport to the port). I would start there.</li>
+  <li><strong>Check prices against the market.</strong> My prices are hypothetical. I would compare them with what importers actually pay.</li>
+  <li><strong>Measure prospecting.</strong> Track the reply rate of each email to learn which selling point works best.</li>
+</ul>
+<h4>Limits</h4>
+<p>This is a simulation: the exchanges with buyers did not actually happen. Real negotiation, with its surprises, is what I want to learn on the job, through a work-study contract.</p>
+<h4>Feedback received</h4>
+<p>No outside feedback yet. Have an opinion on this work? <a href="#contact" class="inline-link">Write to me</a> and I will add it here.</p>`
         }
       }
     ]
