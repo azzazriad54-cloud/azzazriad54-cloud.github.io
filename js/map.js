@@ -38,7 +38,7 @@
     labelSoft: "rgba(236,233,226,0.75)"
   };
 
-  var LEVEL_CITY = 18;
+  var LEVEL_CITY = 11;
   var DETAIL_K = 4;     // au-delà : carte détaillée (50m)
   var K_MIN = 0.85;
   var K_MAX = 60;
@@ -247,6 +247,17 @@
 
   function drawPlaces() {
     var fontSize = size < 420 ? 11 : 12.5;
+    // zones (ex. Île-de-France) : disque doré discret, visible dès qu'on zoome sur le pays
+    if (view.k >= 2.5) {
+      var gp = d3.geoPath(projection, ctx);
+      DATA.places.forEach(function (p) {
+        if (!p.area || !isVisible(p.coords)) return;
+        ctx.beginPath(); gp(d3.geoCircle().center(p.coords).radius(p.area)());
+        ctx.fillStyle = "rgba(227,201,141,0.14)"; ctx.fill();
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(227,201,141,0.7)"; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.setLineDash([]);
+      });
+    }
     DATA.places.forEach(function (p) {
       if (!isVisible(p.coords)) return;
       var xy = projection(p.coords);
@@ -318,6 +329,7 @@
   }
 
   // Pulsation des points + rotation lente quand personne n'interagit
+  var frame = 0;
   function loop() {
     d3.timer(function (elapsed) {
       if (!visible || !world110) return;
@@ -326,7 +338,12 @@
       if (autoRotate && !anim && !dragging && selected.type === "world" && idle && !reduceMotion) {
         view.lon += 0.06;
       }
-      if (!anim) draw();
+      // au repos, seule la pulsation bouge : 30 images/s suffisent et laissent le défilement fluide
+      if (!anim && !dragging) {
+        var moving = autoRotate && selected.type === "world" && idle && !reduceMotion;
+        frame++;
+        if (moving || frame % 2 === 0) draw();
+      }
     });
   }
 
@@ -362,7 +379,7 @@
     }
     selected = { type: "place", item: p };
     renderPanel();
-    flyTo(p.coords, LEVEL_CITY);
+    flyTo(p.coords, p.zoom || LEVEL_CITY);
   }
 
   // Depuis la liste : enchaîne pays puis ville automatiquement
@@ -374,12 +391,12 @@
       selected = { type: "country", id: f.id, name: countryName(f), pending: p.id };
       renderPanel();
       flyTo(focus.center, focus.k, function () {
-        setTimeout(function () { selected = { type: "place", item: p }; renderPanel(); flyTo(p.coords, LEVEL_CITY); }, reduceMotion ? 0 : 350);
+        setTimeout(function () { selected = { type: "place", item: p }; renderPanel(); flyTo(p.coords, p.zoom || LEVEL_CITY); }, reduceMotion ? 0 : 350);
       });
     } else {
       selected = { type: "place", item: p };
       renderPanel();
-      flyTo(p.coords, LEVEL_CITY);
+      flyTo(p.coords, p.zoom || LEVEL_CITY);
     }
   }
 

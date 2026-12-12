@@ -15,14 +15,27 @@
 window.MAP_DATA = {
   places: [
     {
+      id: "ile-de-france",
+      name: { fr: "Île-de-France", en: "Île-de-France" },
+      country: "250",
+      coords: [2.3522, 48.8566],
+      area: 0.75,   // rayon (en degrés) de la zone dorée autour du point
+      zoom: 15,
+      tag: { fr: "Où je cherche mon alternance", en: "Where I am looking for work" },
+      text: {
+        fr: "C'est en Île-de-France que je cherche en priorité mon alternance pour septembre 2027, à Paris comme dans toute la région. Mobile, je reste ouvert aux opportunités dans d'autres régions.",
+        en: "Île-de-France is where I am mainly looking for my work-study contract for September 2027, in Paris and across the whole region. I am mobile and open to opportunities in other regions too."
+      }
+    },
+    {
       id: "bordeaux",
       name: { fr: "Bordeaux", en: "Bordeaux" },
       country: "250",
       coords: [-0.5792, 44.8378],
-      tag: { fr: "Où je vis", en: "Where I live" },
+      tag: { fr: "Où j'étudie", en: "Where I study" },
       text: {
-        fr: "J'y étudie à l'Université Bordeaux Montaigne, et c'est ici que je cherche mon alternance pour septembre 2027.",
-        en: "I study at Bordeaux Montaigne University, and this is where I am looking for my work-study contract for September 2027."
+        fr: "J'y prépare ma licence LEA anglais-arabe à l'Université Bordeaux Montaigne.",
+        en: "I am studying for my LEA degree (English-Arabic) at Bordeaux Montaigne University."
       }
     },
     {

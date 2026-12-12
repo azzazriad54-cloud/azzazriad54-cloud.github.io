@@ -11,7 +11,7 @@ https://azzazriad54-cloud.github.io from the `main` branch root.
 - French first; every visible text also has an English version (FR/EN switch).
 - Simulated case studies must be clearly labelled as simulations.
 - Phone number is never shown openly in the HTML: it is assembled in `js/main.js` behind a "show number" button.
-- Languages listed: Arabic (native), English C1 (IELTS 7.0), French B2. Do not list other languages.
+- Languages listed: Arabic (native), English C1 (IELTS 7.0), French B2, Spanish A2 (18.75/20 at the bac). Do not list other languages.
 
 ## Structure
 - `index.html`: single scrolling page (hero, profil, études de cas, parcours, compétences, contact). French text lives here.
