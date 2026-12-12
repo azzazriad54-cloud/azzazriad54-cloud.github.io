@@ -39,6 +39,7 @@
   };
 
   var LEVEL_CITY = 18;
+  var DETAIL_K = 4;     // au-delà : carte détaillée (50m)
   var K_MIN = 0.85;
   var K_MAX = 60;
 
@@ -50,7 +51,12 @@
   var graticule = d3.geoGraticule10();
   var sphere = { type: "Sphere" };
 
-  var countries110 = null, countries50 = null, loading50 = false;
+  var world110 = null, world50 = null, loading50 = false;
+  var base = document.createElement("canvas");   // fond mis en cache (pays, océan)
+  var bctx = base.getContext("2d");
+  var bpath = d3.geoPath(projection, bctx);
+  var baseKey = "";
+  var autoRotate = window.matchMedia("(pointer: fine)").matches;
   var view = { lon: 6, lat: 24, k: 1 };    // rotation = [lon, lat]
   var selected = { type: "world" };           // world | country | place | market
   var hover = null;
@@ -100,18 +106,47 @@
     return { center: c, k: k };
   }
 
-  function features() { return (view.k > 2.2 && countries50) || countries110; }
+  // Un jeu de données : pays, terres fusionnées et frontières (1 seul tracé chacun = rapide)
+  function buildSet(topo, detailed) {
+    var obj = topo.objects.countries;
+    var feats = topojson.feature(topo, obj).features;
+    var byId = {};
+    feats.forEach(function (f) {
+      byId[f.id] = f;
+      // cercle englobant du pays (centre + rayon), pour ne dessiner que ce qui est à l'écran
+      var c = d3.geoCentroid(f);
+      var r = 0;
+      var polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      polys.forEach(function (poly) {
+        var ring = poly[0];
+        for (var i = 0; i < ring.length; i += 3) {
+          var d = d3.geoDistance(c, ring[i]);
+          if (d > r) r = d;
+        }
+      });
+      f.meta = { c: c, r: r + 0.02 };
+    });
+    var set = { features: feats, byId: byId };
+    if (!detailed) {
+      set.land = topojson.merge(topo, obj.geometries);
+      set.borders = topojson.mesh(topo, obj, function (a, b) { return a !== b; });
+    }
+    return set;
+  }
+
+  function currentSet() { return (view.k > DETAIL_K && world50) || world110; }
+  function features() { var set = currentSet(); return set ? set.features : null; }
 
   function findCountry(id) {
-    var list = features() || [];
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
-    return null;
+    var set = currentSet();
+    return set ? set.byId[id] || null : null;
   }
 
   /* ---------- Dessin ---------- */
 
   function applyView() {
     projection
+      .precision(view.k > DETAIL_K ? 1.2 : anim || dragging ? 0.9 : 0.35)
       .scale((size / 2 - 6) * view.k)
       .translate([size / 2, size / 2])
       .rotate([-view.lon, -view.lat]);
@@ -130,50 +165,83 @@
     return set;
   }
 
-  function draw() {
-    if (!size) return;
-    applyView();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, size, size);
+  function fillFor(id, act) {
+    var a = act[id];
+    if (a === "active") return view.k > 10 ? "rgba(201,164,92,0.22)" : "rgba(201,164,92,0.45)";
+    if (a === "market") return COLORS.landMarket;
+    if (hover && hover.type === "country" && hover.id === id) return "#2f3742";
+    if (homeCountries[id]) return COLORS.landHome;
+    return null;
+  }
 
-    // océan
-    ctx.beginPath(); path(sphere);
-    var g = ctx.createRadialGradient(size * 0.4, size * 0.35, size * 0.05, size / 2, size / 2, projection.scale());
+  function renderBase(q) {
+    var set = currentSet();
+    var c = bctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, base.width, base.height);
+    c.setTransform(q, 0, 0, q, 0, 0);
+
+    c.beginPath(); bpath(sphere);
+    var g = c.createRadialGradient(size * 0.4, size * 0.35, size * 0.05, size / 2, size / 2, projection.scale());
     g.addColorStop(0, "#161d25");
     g.addColorStop(1, COLORS.ocean);
-    ctx.fillStyle = g; ctx.fill();
+    c.fillStyle = g; c.fill();
 
-    ctx.beginPath(); path(graticule);
-    ctx.strokeStyle = COLORS.grid; ctx.lineWidth = 0.6; ctx.stroke();
+    c.beginPath(); bpath(graticule);
+    c.strokeStyle = COLORS.grid; c.lineWidth = 0.6; c.stroke();
 
-    var list = features();
-    if (list) {
+    if (set) {
       var act = activeCountries();
-      list.forEach(function (f) {
-        ctx.beginPath(); path(f);
-        var a = act[f.id];
-        ctx.fillStyle = a === "active" ? (view.k > 10 ? "rgba(201,164,92,0.22)" : "rgba(201,164,92,0.45)")
-          : a === "market" ? COLORS.landMarket
-          : hover && hover.type === "country" && hover.id === f.id ? "#2f3742"
-          : homeCountries[f.id] ? COLORS.landHome
-          : COLORS.land;
-        ctx.fill();
-      });
-      ctx.beginPath();
-      list.forEach(function (f) { path(f); });
-      ctx.strokeStyle = COLORS.border; ctx.lineWidth = view.k > 6 ? 1 : 0.6; ctx.stroke();
+      var lw = view.k > 6 ? 1 : 0.6;
+      if (set === world110) {
+        // vue du monde : toutes les terres en un seul tracé, puis les pays mis en avant
+        c.beginPath(); bpath(set.land); c.fillStyle = COLORS.land; c.fill();
+        set.features.forEach(function (f) {
+          var col = fillFor(f.id, act);
+          if (col) { c.beginPath(); bpath(f); c.fillStyle = col; c.fill(); }
+        });
+        c.beginPath(); bpath(set.borders);
+        c.strokeStyle = COLORS.border; c.lineWidth = lw; c.stroke();
+      } else {
+        // zoom : on ne dessine que les pays visibles à l'écran
+        var center = [view.lon, view.lat];
+        var viewR = Math.asin(Math.min(1, 1.5 / view.k));
+        var vis = set.features.filter(function (f) {
+          return f.meta.r >= Math.PI || d3.geoDistance(center, f.meta.c) < viewR + f.meta.r;
+        });
+        vis.forEach(function (f) {
+          c.beginPath(); bpath(f);
+          c.fillStyle = fillFor(f.id, act) || COLORS.land; c.fill();
+        });
+        c.beginPath(); vis.forEach(function (f) { bpath(f); });
+        c.strokeStyle = COLORS.border; c.lineWidth = lw; c.stroke();
+      }
 
       var outline = selected.type === "country" ? findCountry(selected.id) : selected.type === "place" ? findCountry(selected.item.country) : null;
       if (outline) {
-        ctx.beginPath(); path(outline);
-        ctx.strokeStyle = COLORS.borderActive; ctx.lineWidth = 1.4; ctx.stroke();
+        c.beginPath(); bpath(outline);
+        c.strokeStyle = COLORS.borderActive; c.lineWidth = 1.4; c.stroke();
       }
     }
 
-    // bord du globe
-    ctx.beginPath(); path(sphere);
-    ctx.strokeStyle = COLORS.oceanEdge; ctx.lineWidth = 1; ctx.stroke();
+    c.beginPath(); bpath(sphere);
+    c.strokeStyle = COLORS.oceanEdge; c.lineWidth = 1; c.stroke();
+  }
 
+  function draw() {
+    if (!size) return;
+    applyView();
+    var sel = selected.type + (selected.id || (selected.item && selected.item.id) || "");
+    // pendant un mouvement, le fond est calculé en résolution normale (plus rapide sur téléphone)
+    var q = (anim || dragging) && dpr > 1 ? 1 : dpr;
+    var key = [view.lon.toFixed(3), view.lat.toFixed(3), view.k.toFixed(4), size, q, sel,
+      hover ? hover.type + hover.id : "", currentSet() === world50 ? 50 : 110].join("|");
+    if (key !== baseKey) { renderBase(q); baseKey = key; }
+    var src = Math.round(size * q);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(base, 0, 0, src, src, 0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawPlaces();
   }
 
@@ -222,7 +290,7 @@
     var mid = Math.min(a, b, Math.log(Math.max(1, 1.4 / (dist + 0.05))));
     var dur = reduceMotion ? 0 : Math.min(1700, 650 + 900 * dist + 140 * Math.abs(a - b));
     if (anim) anim.stop();
-    if (k > 2.2) ensure50();
+    if (k > DETAIL_K) ensure50();
     if (!dur) {
       view.lon = center[0]; view.lat = center[1]; view.k = k;
       draw(); if (done) done();
@@ -240,10 +308,11 @@
   }
 
   function ensure50() {
-    if (countries50 || loading50) return;
+    if (world50 || loading50) return;
     loading50 = true;
     d3.json("assets/map/countries-50m.json").then(function (topo) {
-      countries50 = topojson.feature(topo, topo.objects.countries).features;
+      world50 = buildSet(topo, true);
+      baseKey = "";
       draw();
     }).catch(function () {});
   }
@@ -251,10 +320,10 @@
   // Pulsation des points + rotation lente quand personne n'interagit
   function loop() {
     d3.timer(function (elapsed) {
-      if (!visible || !countries110) return;
+      if (!visible || !world110) return;
       pulseT = (elapsed / 1800) % 1;
       var idle = Date.now() - lastInteraction > 5000;
-      if (!anim && !dragging && selected.type === "world" && idle && !reduceMotion) {
+      if (autoRotate && !anim && !dragging && selected.type === "world" && idle && !reduceMotion) {
         view.lon += 0.06;
       }
       if (!anim) draw();
@@ -522,7 +591,7 @@
     else if (e.key === "-") view.k = Math.max(K_MIN, view.k / 1.5);
     else if (e.key === "Escape" || e.key === "0") return selectWorld();
     else handled = false;
-    if (handled) { e.preventDefault(); lastInteraction = Date.now(); if (view.k > 2.2) ensure50(); draw(); }
+    if (handled) { e.preventDefault(); lastInteraction = Date.now(); if (view.k > DETAIL_K) ensure50(); draw(); }
   });
 
   /* ---------- Taille, langue, visibilité ---------- */
@@ -532,8 +601,9 @@
     if (!w) return;
     size = Math.round(w);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
+    canvas.width = base.width = Math.round(size * dpr);
+    canvas.height = base.height = Math.round(size * dpr);
+    baseKey = "";
     canvas.style.width = size + "px";
     canvas.style.height = size + "px";
     draw();
@@ -562,10 +632,13 @@
 
   renderLists();
   d3.json("assets/map/countries-110m.json").then(function (topo) {
-    countries110 = topojson.feature(topo, topo.objects.countries).features;
+    world110 = buildSet(topo);
     if (loading) loading.hidden = true;
     resize();
     loop();
+    // Précharger les détails pendant que le visiteur regarde, pour que le zoom soit fluide
+    var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1500); };
+    idle(ensure50, { timeout: 4000 });
   }).catch(function () {
     if (loading) loading.textContent = t("Impossible de charger la carte.", "The map could not be loaded.");
   });
