@@ -55,10 +55,25 @@ window.MAP_DATA = {
       country: "012",
       coords: [4.0497, 36.7118],
       minor: true,
+      zoom: 30,
+      tag: { fr: "Où j'ai fait l'université", en: "Where I went to university" },
+      text: {
+        fr: "J'y ai étudié à l'Université Mouloud Mammeri et obtenu ma licence de traduction arabe, français, anglais.",
+        en: "I studied at Mouloud Mammeri University there and earned my Arabic, French and English translation degree."
+      }
+    },
+    {
+      id: "dellys",
+      name: { fr: "Dellys", en: "Dellys" },
+      country: "012",
+      coords: [3.9139, 36.9137],
+      minor: true,
+      side: "top",    // nom au-dessus du point (Tizi-Ouzou est juste à côté)
+      zoom: 30,
       tag: { fr: "D'où je viens", en: "Where I come from" },
       text: {
-        fr: "Ma région d'origine, en Kabylie. J'y ai obtenu ma licence de traduction arabe, français, anglais.",
-        en: "My home region, in Kabylie. I earned my Arabic, French and English translation degree there."
+        fr: "Ma ville natale, sur la côte méditerranéenne. J'y ai obtenu mon bac Langues étrangères en 2023, avec mention Bien (15/20).",
+        en: "My hometown, on the Mediterranean coast. I passed my baccalaureate there in 2023 (Foreign Languages track), with honours (15/20)."
       }
     }
   ],

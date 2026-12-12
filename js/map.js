@@ -281,8 +281,10 @@
         var label = tx(p.name);
         ctx.font = (isSel ? "600 " : "500 ") + (isSel ? fontSize + 2 : fontSize) + "px Inter, system-ui, sans-serif";
         // les lieux principaux à gauche du point, les secondaires à droite
-        var lx = p.minor ? xy[0] + r + 8 : xy[0] - ctx.measureText(label).width - r - 8;
-        var ly = xy[1] + 4;
+        var side = p.side || (p.minor ? "right" : "left");
+        var lw2 = ctx.measureText(label).width;
+        var lx = side === "right" ? xy[0] + r + 8 : side === "top" ? xy[0] - lw2 / 2 : xy[0] - lw2 - r - 8;
+        var ly = side === "top" ? xy[1] - r - 9 : xy[1] + 4;
         ctx.lineWidth = 4; ctx.strokeStyle = "rgba(11,13,16,0.85)";
         ctx.strokeText(label, lx, ly);
         ctx.fillStyle = isSel || isHover ? COLORS.dot : COLORS.label;
